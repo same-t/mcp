@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from seleniumbase_mcp.config import Config, _parse_caps
+from seleniumbase_mcp.config import CORE_CAPABILITIES, Config, _parse_caps
 from seleniumbase_mcp.server import create_server
 from seleniumbase_mcp.snapshot import find_in_snapshot
 from seleniumbase_mcp.util import key_sequence, parse_regex, redact_url, split_target
@@ -145,6 +145,14 @@ async def test_key_tool_schemas():
         assert "request-headers" in json.dumps(network["properties"]["part"])
     finally:
         session.close()
+
+
+def test_defaults_and_idle_timeout():
+    from seleniumbase_mcp.config import load_config
+
+    assert load_config(["--headless"]).idle_timeout == 3_600_000
+    assert load_config([]).idle_timeout == 0
+    assert Config().capabilities == CORE_CAPABILITIES
 
 
 def test_capability_parsing():

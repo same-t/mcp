@@ -943,8 +943,6 @@ BRIDGE_JS = r"""
       box = document.createElement('div');
       box.id = id;
       box.style.position = 'fixed';
-      box.style.top = '12px';
-      box.style.right = '12px';
       box.style.zIndex = '2147483647';
       box.style.padding = '8px 12px';
       box.style.borderRadius = '8px';
@@ -956,6 +954,16 @@ BRIDGE_JS = r"""
       (document.body || document.documentElement).appendChild(box);
     }
     box.textContent = label;
+    const position = String(opts.position || 'top-right');
+    box.style.top = position.startsWith('top') ? '12px' : '';
+    box.style.bottom = position.startsWith('bottom') ? '12px' : '';
+    box.style.left = position.endsWith('left') ? '12px' : '';
+    box.style.right = position.endsWith('right') ? '12px' : '';
+    if (opts.style && typeof opts.style === 'object') {
+      for (const key of Object.keys(opts.style)) {
+        try { box.style[key] = opts.style[key]; } catch (e) {}
+      }
+    }
     clearTimeout(box.__sbTimer);
     const duration = opts.duration == null ? 900 : Number(opts.duration);
     box.__sbTimer = setTimeout(() => { try { box.remove(); } catch (e) {} }, duration);

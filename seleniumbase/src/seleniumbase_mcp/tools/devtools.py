@@ -27,6 +27,8 @@ def register(reg) -> None:
                 "\n\nNote: the browser is headless, so nobody could draw on the page. "
                 "Run headed to use interactive annotations."
             )
+        if s.cfg.image_responses == "only":
+            return [Image(data=png, format="png")]
         result: list[Any] = [TextContent(type="text", text=text)]
         if s.cfg.image_responses != "omit":
             result.append(Image(data=png, format="png"))

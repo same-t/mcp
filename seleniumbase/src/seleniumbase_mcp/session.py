@@ -288,7 +288,10 @@ class BrowserSession:
         if self.cfg.save_session:
             try:
                 path = self.cfg.output_path / f"storage-state-{now_stamp()}.json"
-                self.save_storage_state(str(path))
+                path.write_text(
+                    json.dumps(self._collect_storage_state(), indent=2, ensure_ascii=False),
+                    encoding="utf-8",
+                )
             except Exception:
                 pass
         self._close_all()
@@ -391,10 +394,17 @@ class BrowserSession:
         label = name[8:] if name.startswith("browser_") else name
         label = label.replace("_", " ")
         try:
+            config = self._action_config or {}
             self.driver.execute_script(
                 "return window.__sbMcpActionOverlay && window.__sbMcpActionOverlay(arguments[0], arguments[1]);",
                 label,
-                {"duration": 800, "force": True},
+                {
+                    "duration": config.get("duration", 800),
+                    "position": config.get("position", "top-right"),
+                    "cursor": config.get("cursor", "pointer"),
+                    "style": config.get("style") or {},
+                    "force": True,
+                },
             )
         except Exception:
             pass

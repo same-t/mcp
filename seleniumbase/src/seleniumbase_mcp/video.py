@@ -7,6 +7,7 @@ an animated GIF (and telling the caller about the substituted extension).
 
 from __future__ import annotations
 
+import io
 import shutil
 import subprocess
 import tempfile
@@ -57,6 +58,20 @@ class VideoRecorder:
                 continue
             index += 1
             frame = self._dir / f"frame-{index:06d}.png"  # type: ignore[union-attr]
+            if self.size:
+                try:
+                    from PIL import Image
+
+                    width = int(self.size.get("width") or 0)
+                    height = int(self.size.get("height") or 0)
+                    if width > 0 and height > 0:
+                        image = Image.open(io.BytesIO(png)).convert("RGB")
+                        image = image.resize((width, height), Image.LANCZOS)
+                        buffer = io.BytesIO()
+                        image.save(buffer, format="PNG")
+                        png = buffer.getvalue()
+                except Exception:
+                    pass
             try:
                 frame.write_bytes(png)
                 self.frames.append(frame)

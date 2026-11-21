@@ -620,7 +620,8 @@ def load_config(argv: list[str] | None = None) -> Config:
     if cfg.no_sandbox is None:
         cfg.no_sandbox = True
     if cfg.idle_timeout is None:
-        cfg.idle_timeout = 3600 if cfg.headless else 0
+        # Milliseconds, matching Playwright MCP: one hour for headless sessions.
+        cfg.idle_timeout = 3_600_000 if cfg.headless else 0
     if cfg.timeout_settle < 0:
         cfg.timeout_settle = 0
     if cfg.snapshot_mode not in {"full", "none"}:
