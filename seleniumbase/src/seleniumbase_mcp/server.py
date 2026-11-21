@@ -27,6 +27,9 @@ Workflow:
 5. Action tools return the updated page state and snapshot automatically.
 
 Notes:
+- Chrome starts in SeleniumBase UC (undetected-chromedriver) mode by default.
+  Disable it with `--no-uc` if a site or CDP feature behaves badly in UC mode.
+  Edge/Firefox/Safari always use normal WebDriver mode.
 - `browser_run_code_unsafe` executes Python against `page`, `sb` and `driver`
   (SeleniumBase), not Playwright JavaScript. Use browser_evaluate for JS.
 - Video is encoded as WebM when ffmpeg is available and as an animated GIF

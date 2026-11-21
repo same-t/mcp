@@ -88,6 +88,7 @@ class Config:
     # Browser
     browser: str = "chrome"
     headless: bool = False
+    uc: bool = True
     executable_path: str | None = None
     user_data_dir: str | None = None
     isolated: bool = False
@@ -248,6 +249,7 @@ def _apply_file_config(cfg: Config, data: dict[str, Any], base_dir: Path) -> Non
         context = browser.get("contextOptions") or {}
         cfg.browser = browser.get("browserName", cfg.browser)
         cfg.headless = bool(launch.get("headless", cfg.headless))
+        cfg.uc = bool(browser.get("uc", cfg.uc))
         cfg.executable_path = resolve(launch.get("executablePath") or cfg.executable_path)
         cfg.user_data_dir = resolve(browser.get("userDataDir") or cfg.user_data_dir)
         cfg.isolated = bool(browser.get("isolated", cfg.isolated))
@@ -375,6 +377,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--config", help="Path to a JSON configuration file")
     parser.add_argument("--browser", help="chrome, chromium, edge, firefox or safari")
     parser.add_argument("--headless", action="store_true", default=None)
+    parser.add_argument("--uc", dest="uc", action="store_true", default=None)
+    parser.add_argument("--no-uc", dest="uc", action="store_false")
     parser.add_argument("--executable-path", dest="executable_path")
     parser.add_argument("--user-data-dir", dest="user_data_dir")
     parser.add_argument("--isolated", action="store_true", default=None)
@@ -434,6 +438,9 @@ def load_config(argv: list[str] | None = None) -> Config:
     cfg.browser = _env_first("SELENIUMBASE_MCP_BROWSER", "PLAYWRIGHT_MCP_BROWSER") or cfg.browser
     if _env_first("SELENIUMBASE_MCP_HEADLESS", "PLAYWRIGHT_MCP_HEADLESS") is not None:
         cfg.headless = _env_bool(_env_first("SELENIUMBASE_MCP_HEADLESS", "PLAYWRIGHT_MCP_HEADLESS") or "")
+    env_uc = _env_first("SELENIUMBASE_MCP_UC", "PLAYWRIGHT_MCP_UC")
+    if env_uc is not None:
+        cfg.uc = _env_bool(env_uc)
     env_exec = _env_first("SELENIUMBASE_MCP_EXECUTABLE_PATH", "PLAYWRIGHT_MCP_EXECUTABLE_PATH")
     if env_exec:
         cfg.executable_path = env_exec
@@ -517,6 +524,8 @@ def load_config(argv: list[str] | None = None) -> Config:
         cfg.browser = args.browser
     if args.headless is not None:
         cfg.headless = args.headless
+    if args.uc is not None:
+        cfg.uc = args.uc
     if args.executable_path:
         cfg.executable_path = args.executable_path
     if args.user_data_dir:

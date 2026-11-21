@@ -153,6 +153,8 @@ def test_defaults_and_idle_timeout():
     assert load_config(["--headless"]).idle_timeout == 3_600_000
     assert load_config([]).idle_timeout == 0
     assert Config().capabilities == CORE_CAPABILITIES
+    assert Config().uc is True
+    assert load_config(["--no-uc"]).uc is False
 
 
 def test_capability_parsing():

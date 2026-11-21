@@ -18,8 +18,9 @@ LLM / MCP client  ──stdio or HTTP──▶  seleniumbase-mcp
 
 ## Why SeleniumBase?
 
-- **Undetected-friendly foundation** – SeleniumBase can run normal WebDriver or
-  its UC/CDP modes, which is useful when a site fights automation.
+- **UC mode by default** – Chrome/Chromium launches through SeleniumBase's
+  undetected-chromedriver mode (`uc=True`), which is much better against bot
+  detection. Disable it with `--no-uc` when you need plain WebDriver.
 - **One Python dependency stack** – no Node.js runtime required for the browser
   server.
 - **Rich high-level helpers** – downloads, waits, frames, tabs and JS helpers are
@@ -144,6 +145,7 @@ command).
 | --- | --- | --- | --- |
 | `--browser` | `*_BROWSER` | `chrome` | `chrome`, `chromium`, `edge`, `firefox`, `safari` |
 | `--headless` | `*_HEADLESS` | off | Run without a window |
+| `--uc` / `--no-uc` | `*_UC` | **on** | SeleniumBase UC (undetected-chromedriver) mode for Chrome/Chromium |
 | `--executable-path` | `*_EXECUTABLE_PATH` | auto | Browser binary |
 | `--user-data-dir` | `*_USER_DATA_DIR` | per-workspace cache | Persistent profile |
 | `--isolated` | `*_ISOLATED` | off | In-memory/temporary profile |
@@ -182,6 +184,7 @@ command).
 {
   "browser": {
     "browserName": "chrome",
+    "uc": true,
     "isolated": true,
     "launchOptions": { "headless": true },
     "contextOptions": { "viewport": { "width": 1280, "height": 720 } }
@@ -302,6 +305,12 @@ navigation; call `browser_snapshot` again after the page changes.
 
 ## Notes and limitations
 
+- **UC mode is the default for Chrome/Chromium.** It uses SeleniumBase
+  undetected-chromedriver (`uc=True`), which is slower to start (~3–6 s) but
+  much harder to detect. Use `--no-uc` for plain chromedriver, or when a
+  specific CDP feature misbehaves. Edge/Firefox/Safari always run in normal
+  mode. If UC + `--headless` fails on your OS, try `--no-uc`, or run headed
+  with Xvfb.
 - **`browser_run_code_unsafe` is Python, not Playwright JS.** It runs against
   `page` (a small Playwright-like facade), `sb` (SeleniumBase) and `driver`.
   Use `browser_evaluate` for JavaScript. Like the Playwright tool, it is
@@ -379,6 +388,11 @@ pip install -e ".[video,dev]"
 # args:    ["--headless"]
 seleniumbase-mcp --headless
 ```
+
+Chrome/Chromium varsayılan olarak **UC modunda** (`uc=True`,
+undetected-chromedriver) açılır; bot korumasına karşı daha iyidir, açılışı biraz
+yavaştır. Gerekirse `--no-uc` ile normal moda dönün. Edge/Firefox/Safari normal
+modda çalışır.
 
 Playwright MCP'deki 72 aracın tamamı aynı isim ve parametrelerle çalışır.
 `browser_snapshot` çağırıp `e12` gibi ref'leri `target` olarak kullanın.

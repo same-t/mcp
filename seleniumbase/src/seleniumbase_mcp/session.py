@@ -106,6 +106,10 @@ class BrowserSession:
             "user_data_dir": cfg.profile_dir(context),
             "page_load_strategy": cfg.page_load_strategy or "normal",
         }
+        if cfg.uc and cfg.browser == "chrome":
+            # Undetected-Chromedriver mode. SeleniumBase only supports Chrome
+            # (and Chromium builds) here; Edge/Firefox/Safari run normally.
+            kwargs["uc"] = True
         if cfg.executable_path:
             kwargs["binary_location"] = cfg.executable_path
         if cfg.user_agent:
