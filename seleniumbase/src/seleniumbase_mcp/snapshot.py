@@ -58,7 +58,7 @@ def find_in_snapshot(
     lines = snapshot.splitlines()
     hits = [index for index, line in enumerate(lines) if line.strip() and matches(line)]
     if not hits:
-        what = f'text "{text}"' if text else f"regex /{regex}/"
+        what = f'text "{text}"' if text else f"regex {regex!r}"
         return f"No matches found for {what} in the current page snapshot."
 
     rendered: list[str] = []

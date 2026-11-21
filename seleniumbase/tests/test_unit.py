@@ -173,6 +173,20 @@ def test_viewport_and_device_config():
     assert "iPhone 15" in DEVICE_PRESETS
 
 
+def test_relative_url_resolution():
+    from seleniumbase_mcp.session import BrowserSession
+
+    session = BrowserSession(Config())
+    session.url = lambda: "http://127.0.0.1:18080/index.html"  # type: ignore[method-assign]
+    assert session._validate_url("/second.html") == "http://127.0.0.1:18080/second.html"
+    assert session._validate_url("second.html") == "http://127.0.0.1:18080/second.html"
+    assert session._validate_url("?q=1") == "http://127.0.0.1:18080/index.html?q=1"
+    assert session._validate_url("data.json") == "http://127.0.0.1:18080/data.json"
+    assert session._validate_url("example.com") == "https://example.com"
+    assert session._validate_url("//cdn.example.com/a.js") == "http://cdn.example.com/a.js"
+    assert session._validate_url("data:text/html,hi") == "data:text/html,hi"
+
+
 def test_workspace_path_guard(tmp_path, monkeypatch):
     cfg = Config(workspace=str(tmp_path), allow_unrestricted_file_access=False)
     inside = cfg.resolve_user_path("shots/a.png")

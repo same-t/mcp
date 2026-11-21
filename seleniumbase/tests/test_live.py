@@ -20,6 +20,8 @@ PAGE = """<!doctype html>
 <html><head><title>MCP Test</title></head><body>
 <h1>Hello MCP</h1>
 <label for="name">Name</label><input id="name" placeholder="Your name">
+<label><input type="checkbox" id="check"> Remember me</label>
+<input id="file" type="file" multiple>
 <button id="go" onclick="document.getElementById('out').textContent='clicked'">Submit</button>
 <div id="out">waiting</div>
 <select id="pick"><option value="a">Alpha</option><option value="b">Beta</option></select>
@@ -36,6 +38,9 @@ class _QuietHandler(SimpleHTTPRequestHandler):
 @pytest.fixture()
 def page_url(tmp_path):
     (tmp_path / "index.html").write_text(PAGE, encoding="utf-8")
+    (tmp_path / "other.html").write_text(
+        "<!doctype html><title>Other Page</title><h1>Other Page</h1>", encoding="utf-8"
+    )
     handler = partial(_QuietHandler, directory=str(tmp_path))
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
@@ -126,6 +131,36 @@ async def test_live_form_and_storage(server, page_url):
     shot = await mcp.call_tool("browser_take_screenshot", {"filename": "shot.png"})
     assert _item_types(shot).count("image") == 1
     assert os.path.exists(os.path.join(session.cfg.workspace_path, "shot.png"))
+
+
+async def test_live_relative_tabs_upload_and_recording(server, page_url, tmp_path):
+    mcp, session = server
+    await mcp.call_tool("browser_navigate", {"url": page_url})
+    snapshot = _text(await mcp.call_tool("browser_snapshot", {}))
+    assert 'checkbox "Remember me"' in snapshot
+
+    result = await mcp.call_tool(
+        "browser_tabs", {"action": "new", "url": "/other.html"}
+    )
+    assert "Other Page" in _text(result)
+    await mcp.call_tool("browser_tabs", {"action": "close", "index": 1})
+
+    (tmp_path / "a.txt").write_text("A", encoding="utf-8")
+    (tmp_path / "b.txt").write_text("B", encoding="utf-8")
+    await mcp.call_tool("browser_click", {"target": "#file"})
+    await mcp.call_tool(
+        "browser_file_upload",
+        {"paths": [str(tmp_path / "a.txt"), str(tmp_path / "b.txt")]},
+    )
+    assert session.driver.execute_script(
+        "return document.getElementById('file').files.length;"
+    ) == 2
+    assert len(session.driver.window_handles) == 1
+
+    await mcp.call_tool("browser_start_recording", {})
+    await mcp.call_tool("browser_type", {"target": "#name", "text": "Rec"})
+    code = _text(await mcp.call_tool("browser_stop_recording", {}))
+    assert "sb.type" in code
 
 
 def _item_types(result) -> list[str]:

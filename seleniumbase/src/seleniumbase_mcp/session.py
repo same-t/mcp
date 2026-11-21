@@ -11,6 +11,7 @@ import threading
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import urljoin
 
 from mcp.server.fastmcp.exceptions import ToolError
 from selenium.common.exceptions import (
@@ -510,7 +511,7 @@ class BrowserSession:
         return f'Dialog {result} (message: "{text}").'
 
     # -------------------------------------------------------------- navigate
-    def _validate_url(self, url: str) -> str:
+    def _validate_url(self, url: str, base_url: str | None = None) -> str:
         value = (url or "").strip()
         if not value:
             raise ToolError("URL must not be empty.")
@@ -519,12 +520,33 @@ class BrowserSession:
             raise ToolError(
                 "file:// navigation is blocked. Pass --allow-unrestricted-file-access to enable it."
             )
-        if not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", value):
-            value = "https://" + value
-        return value
+        if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", value):
+            return value
 
-    def navigate(self, url: str) -> str:
-        url = self._validate_url(url)
+        base = base_url or self.url()
+        usable_base = bool(base and base.startswith(("http://", "https://", "file://")))
+        # Paths, queries and fragments are relative to the current page.
+        if usable_base and value.startswith(("//", "/", "./", "../", "?", "#")):
+            return urljoin(base, value)
+        # "second.html" / "data.json" are files, not bare host names.
+        extension = value.split("?", 1)[0].split("#", 1)[0].rsplit(".", 1)[-1].lower()
+        file_extensions = {
+            "html", "htm", "xhtml", "php", "asp", "aspx", "jsp", "js", "mjs",
+            "css", "json", "xml", "txt", "md", "csv", "pdf", "png", "jpg",
+            "jpeg", "gif", "svg", "webp", "ico", "zip", "gz", "mp4", "webm",
+            "mp3", "wav", "woff", "woff2", "ttf", "otf",
+        }
+        if usable_base and extension in file_extensions:
+            return urljoin(base, value)
+        # Bare host names (example.com, localhost:8080) default to https.
+        if re.match(r"^(?:localhost|[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)(?::\d+)?(?:[/?#]|$)", value):
+            return "https://" + value
+        if usable_base:
+            return urljoin(base, value)
+        return "https://" + value
+
+    def navigate(self, url: str, base_url: str | None = None) -> str:
+        url = self._validate_url(url, base_url=base_url)
         driver = self.driver
         warning = ""
         try:
@@ -1088,12 +1110,58 @@ class BrowserSession:
             if not path.exists():
                 raise ToolError(f"File not found: {raw}")
             resolved.append(str(path.resolve()))
+
+        before_handles = set(self.window_handles())
+        uploaded = False
+        if self._supports_cdp:
+            # ChromeDriver's send_keys on a file input can navigate to file://
+            # in some UC builds. DOM.setFileInputFiles is deterministic.
+            try:
+                selector = self.driver.execute_script(
+                    "return window.__sbMcpCssPath ? window.__sbMcpCssPath(arguments[0]) : '';",
+                    element,
+                )
+                if selector:
+                    document = self.driver.execute_cdp_cmd(
+                        "DOM.getDocument", {"depth": -1, "pierce": True}
+                    )
+                    node = self.driver.execute_cdp_cmd(
+                        "DOM.querySelector",
+                        {"nodeId": document["root"]["nodeId"], "selector": selector},
+                    )
+                    if node.get("nodeId"):
+                        self.driver.execute_cdp_cmd(
+                            "DOM.setFileInputFiles",
+                            {"files": resolved, "nodeId": node["nodeId"]},
+                        )
+                        uploaded = True
+            except Exception:
+                uploaded = False
+        if not uploaded:
+            try:
+                element.send_keys("\n".join(resolved))
+            except Exception as exc:
+                raise ToolError(format_error(exc)) from exc
         try:
-            element.send_keys("\n".join(resolved))
-        except Exception as exc:
-            raise ToolError(format_error(exc)) from exc
+            self.driver.execute_script(
+                "window.__sbMcpClearPendingFileChooser && window.__sbMcpClearPendingFileChooser();"
+            )
+        except Exception:
+            pass
+        # Close any file:// tab a browser/version opened as a side effect.
         try:
-            self.driver.execute_script("window.__sbMcpClearPendingFileChooser && window.__sbMcpClearPendingFileChooser();")
+            after_handles = set(self.window_handles())
+            if before_handles:
+                current = self.current_handle()
+                for handle in after_handles - before_handles:
+                    try:
+                        self.driver.switch_to.window(handle)
+                        if self.url().startswith("file://"):
+                            self.driver.close()
+                    except Exception:
+                        pass
+                if current in set(self.window_handles()):
+                    self.driver.switch_to.window(current)
         except Exception:
             pass
         return f"Uploaded {len(resolved)} file(s)."
@@ -1661,7 +1729,11 @@ class BrowserSession:
     def stop_recording(self) -> str:
         try:
             entries = self.driver.execute_script(
-                "if (window.__sbMcp) { window.__sbMcp.recording = false; return window.__sbMcp.recorded.slice(); } return [];"
+                "if (window.__sbMcp) {"
+                "  if (window.__sbMcpFlushRecording) window.__sbMcpFlushRecording();"
+                "  window.__sbMcp.recording = false;"
+                "  return window.__sbMcp.recorded.slice();"
+                "} return [];"
             )
         except Exception as exc:
             raise ToolError(format_error(exc)) from exc
@@ -2079,10 +2151,25 @@ class BrowserSession:
     def new_tab(self, url: str | None = None, isolated_context: str | None = None) -> str:
         if isolated_context and isolated_context != "default":
             self.switch_context(isolated_context)
+        base_url = self.url()
+        previous_handles = self.window_handles()
         self.driver.switch_to.new_window("tab")
         if url:
-            self.navigate(url)
-            return self.page_state()
+            try:
+                return self.navigate(url, base_url=base_url)
+            except Exception:
+                # A failed navigation should not leave a stray empty tab that
+                # shifts every subsequent tab index.
+                try:
+                    self.driver.close()
+                    remaining = self.window_handles()
+                    if remaining:
+                        self.driver.switch_to.window(remaining[0])
+                    elif previous_handles:
+                        self.driver.switch_to.window(previous_handles[0])
+                except Exception:
+                    pass
+                raise
         return self.page_state(extra="Opened a new tab.")
 
     def close_tab(self, index: int | None = None) -> str:

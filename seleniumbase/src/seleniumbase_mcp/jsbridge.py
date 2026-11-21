@@ -459,6 +459,18 @@ BRIDGE_JS = r"""
     entry.ts = Date.now();
     S.recorded.push(entry);
   };
+  const pendingInputs = {};
+  const inputValue = element => {
+    try { return String(element.value == null ? (element.innerText || '') : element.value); }
+    catch (e) { return ''; }
+  };
+  window.__sbMcpFlushRecording = () => {
+    for (const key of Object.keys(pendingInputs)) {
+      record(pendingInputs[key]);
+      delete pendingInputs[key];
+    }
+    return true;
+  };
   const elementLabel = element => {
     if (!element) return '';
     return norm(element.getAttribute('aria-label') || element.innerText || element.value || element.name || '').slice(0, 120);
@@ -477,6 +489,18 @@ BRIDGE_JS = r"""
     record({ kind: 'click', selector: cssPath(element), label: elementLabel(element), tag: element && element.tagName ? element.tagName.toLowerCase() : '' });
     if (fileInput) record({ kind: 'file', selector: cssPath(fileInput) });
   }, true);
+  document.addEventListener('input', event => {
+    if (!S.recording) return;
+    const element = event.target;
+    if (!element || !element.tagName) return;
+    const tag = element.tagName.toLowerCase();
+    const type = (element.type || '').toLowerCase();
+    const textLike = (tag === 'input' && !['checkbox', 'radio', 'range', 'file', 'color', 'button', 'submit', 'reset', 'image'].includes(type))
+      || tag === 'textarea' || element.isContentEditable;
+    if (!textLike) return;
+    const selector = cssPath(element);
+    pendingInputs[selector] = { kind: 'fill', selector: selector, value: inputValue(element) };
+  }, true);
   document.addEventListener('change', event => {
     if (!S.recording) return;
     const element = event.target;
@@ -487,7 +511,13 @@ BRIDGE_JS = r"""
     } else if (tag === 'select') {
       record({ kind: 'select', selector: cssPath(element), value: elementLabel(element) });
     } else if (tag === 'input' || tag === 'textarea' || element.isContentEditable) {
-      record({ kind: 'fill', selector: cssPath(element), value: String(element.value == null ? element.innerText : element.value) });
+      const selector = cssPath(element);
+      if (pendingInputs[selector]) {
+        record(pendingInputs[selector]);
+        delete pendingInputs[selector];
+      } else {
+        record({ kind: 'fill', selector: selector, value: inputValue(element) });
+      }
     }
   }, true);
   document.addEventListener('keydown', event => {
@@ -620,7 +650,7 @@ BRIDGE_JS = r"""
   window.__sbMcpBodyText = () => norm((document.body && document.body.innerText) || '');
 
   // --------------------------------------------------------------- snapshot
-  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'HEAD', 'META', 'LINK', 'TITLE', 'BASE', 'OPTION', 'OPTGROUP', 'LABEL']);
+  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'HEAD', 'META', 'LINK', 'TITLE', 'BASE', 'OPTION', 'OPTGROUP']);
   const TEXT_ROLES = new Set(['button', 'link', 'heading', 'option', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'treeitem', 'checkbox', 'radio', 'switch', 'paragraph', 'caption', 'code', 'blockquote', 'status', 'tooltip', 'cell', 'columnheader', 'rowheader', 'listitem']);
   const isVisible = element => {
     try {
@@ -799,6 +829,21 @@ BRIDGE_JS = r"""
       if (role === 'none' || role === 'presentation') {
         for (const child of childElements(element)) render(child, level, parentRole);
         return;
+      }
+      if (element.tagName === 'LABEL') {
+        // A label's text is already used as the accessible name of its
+        // control. Render the control (and any nested content) but do not
+        // emit the label itself, otherwise wrapped checkboxes/radios vanish.
+        let hasControl = false;
+        try {
+          hasControl = !!element.querySelector(
+            'input,select,textarea,button,[contenteditable="true"],[role="checkbox"],[role="radio"]'
+          );
+        } catch (e) {}
+        if (hasControl) {
+          for (const child of childElements(element)) render(child, level, parentRole);
+          return;
+        }
       }
       const interesting = isInteresting(element, role);
       let directText = '';
