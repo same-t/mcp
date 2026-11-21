@@ -83,12 +83,6 @@ def workspace_root() -> Path:
     return Path(raw).expanduser().resolve() if raw else Path.cwd().resolve()
 
 
-def _default_profile_dir() -> Path:
-    ws = workspace_root()
-    digest = hashlib.sha256(str(ws).encode("utf-8")).hexdigest()[:10]
-    return Path.home() / ".cache" / "seleniumbase-mcp" / f"profile-{digest}"
-
-
 @dataclass
 class Config:
     # Browser
