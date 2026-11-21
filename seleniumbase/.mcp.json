@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "seleniumbase": {
+      "command": "python3",
+      "args": ["-m", "seleniumbase_mcp.server", "--headless"],
+      "env": {
+        "PYTHONPATH": "src"
+      }
+    }
+  }
+}

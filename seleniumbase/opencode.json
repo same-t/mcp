@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "seleniumbase": {
+      "type": "local",
+      "command": ["python3", "-m", "seleniumbase_mcp.server", "--headless"],
+      "environment": {
+        "PYTHONPATH": "src"
+      },
+      "enabled": true
+    }
+  }
+}
