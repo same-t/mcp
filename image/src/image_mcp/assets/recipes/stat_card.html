@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stat card</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    --bg:#F4EFE6; --ink:#1B1813; --muted:#6D6558; --line:#DDD3C3; --accent:#C2410C; --accent-ink:#FFF8F0;
+    width:100vw; height:100vh; overflow:hidden; position:relative;
+    background:var(--bg); color:var(--ink); font-family:'Inter', sans-serif;
+    display:grid; grid-template-columns:1.55fr 1fr;
+  }
+  body[data-theme="editorial"]{--bg:#FAF7F1;--ink:#12110F;--muted:#6B6760;--line:#E3DDD2;--accent:#D92D20;--accent-ink:#FFFFFF;}
+  body[data-theme="midnight"]{--bg:#0C1016;--ink:#F1EEE7;--muted:#8D97A3;--line:#232C37;--accent:#FF7A59;--accent-ink:#0C1016;}
+  body[data-theme="forest"]{--bg:#0E1F1A;--ink:#F0EFE6;--muted:#9DB3A8;--line:#233B33;--accent:#E9C46A;--accent-ink:#0E1F1A;}
+  body[data-theme="cobalt"]{--bg:#0E2A47;--ink:#F4F1EA;--muted:#9DB1C7;--line:#1D3E60;--accent:#F2B441;--accent-ink:#0E2A47;}
+
+  .grain{
+    position:absolute; inset:0; pointer-events:none; z-index:0;
+    background-image:radial-gradient(currentColor 0.7px, transparent 0.9px);
+    background-size:6px 6px; opacity:.05; color:var(--ink);
+  }
+  .left{
+    position:relative; z-index:1; display:flex; flex-direction:column; justify-content:space-between;
+    padding:7.4vh 4.2vw 6.4vh 5.4vw; min-width:0;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:.7em;
+    font-family:'Space Grotesk', sans-serif; font-weight:600; color:var(--muted);
+    font-size:clamp(13px, 1.25vw, 20px); letter-spacing:.18em; text-transform:uppercase;
+  }
+  .dot{width:.6em; height:.6em; background:var(--accent); border-radius:1px; display:inline-block;}
+  .value{
+    font-family:'Space Grotesk', sans-serif; font-weight:700;
+    font-size:clamp(86px, 11.4vw, 230px); line-height:.86; letter-spacing:-.05em;
+    margin-left:-.045em; color:var(--ink); font-variant-numeric:tabular-nums;
+  }
+  .label{
+    font-family:'Space Grotesk', sans-serif; font-weight:600;
+    font-size:clamp(25px, 2.35vw, 42px); letter-spacing:-.015em; line-height:1.15;
+    margin-top:3.2vh;
+  }
+  .context{
+    font-size:clamp(15px, 1.3vw, 22px); line-height:1.5; color:var(--muted);
+    margin-top:1.5vh; max-width:46ch;
+  }
+  .bottom{display:flex; align-items:flex-end; justify-content:space-between; gap:2vw;}
+  .delta{
+    display:inline-flex; align-items:center; gap:.5em;
+    background:var(--accent); color:var(--accent-ink);
+    font-family:'Space Grotesk', sans-serif; font-weight:600;
+    font-size:clamp(14px, 1.25vw, 21px); letter-spacing:.01em;
+    padding:.62em 1em; border-radius:999px; line-height:1;
+  }
+  .delta svg{width:1em; height:1em; display:block;}
+  .source{
+    font-family:'JetBrains Mono', monospace; font-weight:400; color:var(--muted);
+    font-size:clamp(11px, .95vw, 15px); letter-spacing:.02em; text-align:right; max-width:24ch; line-height:1.5;
+  }
+
+  .right{
+    position:relative; border-left:1px solid var(--line);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:6.5vh 3.6vw; min-width:0;
+  }
+  .figure-label{
+    position:absolute; top:7.2vh; right:3.8vw;
+    font-family:'JetBrains Mono', monospace; font-weight:500; color:var(--muted);
+    font-size:clamp(11px, .95vw, 15px); letter-spacing:.14em; text-transform:uppercase;
+  }
+  .chart{width:92%; max-width:480px;}
+  .chart svg{width:100%; height:auto; display:block;}
+  .caption{
+    margin-top:1.6vh; text-align:center; color:var(--muted);
+    font-family:'Inter', sans-serif; font-size:clamp(12px, 1.02vw, 16px); line-height:1.4;
+  }
+</style>
+</head>
+<body data-theme="{{theme}}">
+  <div class="grain"></div>
+  <section class="left">
+    <div class="eyebrow"><span class="dot"></span><span>{{eyebrow}}</span></div>
+    <div>
+      <div class="value">{{value}}</div>
+      <div class="label">{{label}}</div>
+      <div class="context">{{context}}</div>
+    </div>
+    <div class="bottom">
+      <div class="delta">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12L12 4M12 4H5.5M12 4V10.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>{{delta}}</span>
+      </div>
+      <div class="source">{{source}}</div>
+    </div>
+  </section>
+  <aside class="right">
+    <div class="figure-label">FIG. {{figure_no}}</div>
+    <div class="chart">
+      <svg viewBox="0 0 380 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <line x1="6" y1="70" x2="374" y2="70" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 5"/>
+        <line x1="6" y1="135" x2="374" y2="135" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 5"/>
+        <line x1="6" y1="200" x2="374" y2="200" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 5"/>
+        <line x1="6" y1="266" x2="374" y2="266" stroke="var(--line)" stroke-width="1.5"/>
+        <g>
+          <rect x="24" y="198" width="26" height="68" rx="5" fill="var(--line)"/>
+          <rect x="68" y="176" width="26" height="90" rx="5" fill="var(--line)"/>
+          <rect x="112" y="186" width="26" height="80" rx="5" fill="var(--line)"/>
+          <rect x="156" y="150" width="26" height="116" rx="5" fill="var(--line)"/>
+          <rect x="200" y="128" width="26" height="138" rx="5" fill="var(--accent)" opacity=".28"/>
+          <rect x="244" y="96" width="26" height="170" rx="5" fill="var(--accent)" opacity=".55"/>
+          <rect x="288" y="62" width="26" height="204" rx="5" fill="var(--accent)" opacity=".82"/>
+          <rect x="332" y="26" width="26" height="240" rx="5" fill="var(--accent)"/>
+        </g>
+        <path d="M37 186 C 96 172, 128 160, 169 138 S 250 96, 301 62 S 344 38, 366 28" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="301" cy="62" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>
+        <circle cx="366" cy="28" r="8" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/>
+      </svg>
+      <div class="caption">{{figure_caption}}</div>
+    </div>
+  </aside>
+</body>
+</html>

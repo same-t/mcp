@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slide title</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    --bg:#F4EFE6; --ink:#1B1813; --muted:#6D6558; --line:#DDD3C3; --accent:#C2410C; --accent-ink:#FFF8F0;
+    width:100vw; height:100vh; overflow:hidden; position:relative;
+    background:var(--bg); color:var(--ink); font-family:'Inter', sans-serif;
+    display:grid; grid-template-columns:1.42fr 1fr;
+  }
+  body[data-theme="editorial"]{--bg:#FAF7F1;--ink:#12110F;--muted:#6B6760;--line:#E3DDD2;--accent:#D92D20;--accent-ink:#FFFFFF;}
+  body[data-theme="midnight"]{--bg:#0C1016;--ink:#F1EEE7;--muted:#8D97A3;--line:#232C37;--accent:#FF7A59;--accent-ink:#0C1016;}
+  body[data-theme="forest"]{--bg:#0E1F1A;--ink:#F0EFE6;--muted:#9DB3A8;--line:#233B33;--accent:#E9C46A;--accent-ink:#0E1F1A;}
+  body[data-theme="cobalt"]{--bg:#0E2A47;--ink:#F4F1EA;--muted:#9DB1C7;--line:#1D3E60;--accent:#F2B441;--accent-ink:#0E2A47;}
+
+  .left{
+    position:relative; z-index:1; display:flex; flex-direction:column; justify-content:space-between;
+    padding:9vh 6vw 8vh 6.4vw; min-width:0;
+  }
+  .left::before{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.05;
+    background-image:radial-gradient(currentColor 0.8px, transparent 1px);
+    background-size:7px 7px; color:var(--ink);
+  }
+  .kicker{
+    position:relative; display:flex; align-items:center; gap:1em;
+    font-family:'Space Grotesk', sans-serif; font-weight:600; color:var(--accent);
+    font-size:clamp(15px, 1vw, 22px); letter-spacing:.2em; text-transform:uppercase;
+  }
+  .kicker::before{content:""; width:2.2em; height:2px; background:var(--accent); display:block;}
+  .title-block{position:relative; padding:2vh 0;}
+  h1{
+    margin:0; font-family:'Playfair Display', serif; font-weight:600;
+    font-size:clamp(54px, 4.7vw, 98px); line-height:1.04; letter-spacing:-.025em;
+    color:var(--ink); text-wrap:balance; max-width:20ch;
+  }
+  .subtitle{
+    margin:3.2vh 0 0; font-family:'Inter', sans-serif; font-weight:400;
+    font-size:clamp(19px, 1.42vw, 30px); line-height:1.5; color:var(--muted); max-width:44ch;
+  }
+  .meta{
+    position:relative; border-top:1px solid var(--line); padding-top:2.8vh;
+    display:flex; align-items:center; justify-content:space-between; gap:2vw;
+  }
+  .presenter{font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:clamp(17px, 1.22vw, 25px); letter-spacing:.005em;}
+  .date{font-family:'JetBrains Mono', monospace; font-weight:500; color:var(--muted); font-size:clamp(12px, .86vw, 18px); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap;}
+
+  .right{
+    position:relative; overflow:hidden; background:var(--accent); color:var(--accent-ink);
+    display:flex; flex-direction:column; justify-content:space-between; align-items:stretch;
+    padding:8vh 4.6vw 10vh 4.2vw;
+  }
+  .panel-label{
+    font-family:'JetBrains Mono', monospace; font-weight:600; letter-spacing:.2em;
+    font-size:clamp(12px, .86vw, 18px); text-transform:uppercase; opacity:.82;
+  }
+  .big-number{
+    position:relative; z-index:1; font-family:'Space Grotesk', sans-serif; font-weight:700;
+    font-size:clamp(170px, 19.5vw, 400px); line-height:.84; letter-spacing:-.07em;
+    margin-left:-.07em; margin-bottom:0; font-variant-numeric:tabular-nums;
+  }
+  .arc{
+    position:absolute; border-radius:50%; border:2px solid var(--accent-ink); opacity:.22; pointer-events:none;
+  }
+  .arc.a{width:34vw; height:34vw; right:-15vw; top:-9vw;}
+  .arc.b{width:22vw; height:22vw; right:-8vw; top:-2vw; opacity:.16;}
+  .arc.c{width:46vw; height:46vw; left:-24vw; bottom:-26vw; opacity:.14;}
+</style>
+</head>
+<body data-theme="{{theme}}">
+  <section class="left">
+    <div class="kicker">{{kicker}}</div>
+    <div class="title-block">
+      <h1>{{title}}</h1>
+      <p class="subtitle">{{subtitle}}</p>
+    </div>
+    <div class="meta">
+      <div class="presenter">{{presenter}}</div>
+      <div class="date">{{date}}</div>
+    </div>
+  </section>
+  <aside class="right">
+    <div class="arc a"></div>
+    <div class="arc b"></div>
+    <div class="arc c"></div>
+    <div class="panel-label">Slide {{slide_no}}</div>
+    <div class="big-number">{{slide_no}}</div>
+  </aside>
+</body>
+</html>

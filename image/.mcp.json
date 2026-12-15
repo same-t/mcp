@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "image": {
+      "command": "python3",
+      "args": ["-m", "image_mcp.server"],
+      "env": {
+        "PYTHONPATH": "src"
+      }
+    }
+  }
+}

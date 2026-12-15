@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feature cards</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    --bg:#F4EFE6; --ink:#1B1813; --muted:#6D6558; --line:#DDD3C3; --accent:#C2410C; --accent-ink:#FFF8F0; --panel:rgba(27,24,19,.035);
+    width:100vw; height:100vh; overflow:hidden; position:relative;
+    background:var(--bg); color:var(--ink); font-family:'Inter', sans-serif;
+    display:flex; flex-direction:column; padding:7.2vh 5vw 5.6vh;
+  }
+  body[data-theme="editorial"]{--bg:#FAF7F1;--ink:#12110F;--muted:#6B6760;--line:#E3DDD2;--accent:#D92D20;--accent-ink:#FFFFFF;--panel:rgba(18,17,15,.03);}
+  body[data-theme="midnight"]{--bg:#0C1016;--ink:#F1EEE7;--muted:#8D97A3;--line:#232C37;--accent:#FF7A59;--accent-ink:#0C1016;--panel:rgba(255,255,255,.03);}
+  body[data-theme="forest"]{--bg:#0E1F1A;--ink:#F0EFE6;--muted:#9DB3A8;--line:#233B33;--accent:#E9C46A;--accent-ink:#0E1F1A;--panel:rgba(255,255,255,.03);}
+  body[data-theme="cobalt"]{--bg:#0E2A47;--ink:#F4F1EA;--muted:#9DB1C7;--line:#1D3E60;--accent:#F2B441;--accent-ink:#0E2A47;--panel:rgba(255,255,255,.035);}
+
+  .grain{
+    position:absolute; inset:0; pointer-events:none; z-index:0;
+    background-image:radial-gradient(currentColor 0.7px, transparent 0.9px);
+    background-size:6px 6px; opacity:.05; color:var(--ink);
+  }
+  header{position:relative; z-index:1;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:.7em;
+    font-family:'Space Grotesk', sans-serif; font-weight:600; color:var(--accent);
+    font-size:clamp(13px, 1.05vw, 18px); letter-spacing:.19em; text-transform:uppercase;
+  }
+  .eyebrow::before{content:""; width:1.9em; height:2px; background:var(--accent);}
+  h1{
+    margin:1.6vh 0 0; font-family:'Space Grotesk', sans-serif; font-weight:600;
+    font-size:clamp(40px, 3.65vw, 64px); line-height:1.08; letter-spacing:-.032em; color:var(--ink);
+  }
+  .subtitle{
+    margin:1.5vh 0 0; font-size:clamp(17px, 1.3vw, 23px); line-height:1.5; color:var(--muted); max-width:64ch;
+  }
+
+  .cards{
+    position:relative; z-index:1; flex:1; min-height:0;
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:1.7vw; margin-top:4.6vh;
+  }
+  .card{
+    position:relative; overflow:hidden; border:1px solid var(--line); border-radius:22px;
+    background:var(--panel); padding:3.4vh 2.1vw 3.2vh;
+    display:flex; flex-direction:column;
+  }
+  .card::before{
+    content:""; position:absolute; left:0; top:0; right:0; height:3px; background:var(--accent);
+  }
+  .card:nth-child(2)::before{opacity:.62;}
+  .card:nth-child(3)::before{opacity:.34;}
+  .num{
+    font-family:'JetBrains Mono', monospace; font-weight:700; color:var(--accent);
+    font-size:clamp(16px, 1.25vw, 22px); letter-spacing:.14em;
+  }
+  .card h2{
+    margin:auto 0 0; font-family:'Space Grotesk', sans-serif; font-weight:600;
+    font-size:clamp(24px, 1.9vw, 34px); line-height:1.15; letter-spacing:-.02em; color:var(--ink);
+  }
+  .card p{
+    margin:1.5vh 0 0; font-size:clamp(15px, 1.12vw, 20px); line-height:1.56; color:var(--muted);
+  }
+
+  footer{
+    position:relative; z-index:1; margin-top:4vh; border-top:1px solid var(--line); padding-top:2.2vh;
+    display:flex; align-items:center; justify-content:space-between; gap:2vw;
+    font-family:'JetBrains Mono', monospace; font-weight:500; color:var(--muted);
+    font-size:clamp(11px, .84vw, 14px); letter-spacing:.13em; text-transform:uppercase;
+  }
+</style>
+</head>
+<body data-theme="{{theme}}">
+  <div class="grain"></div>
+  <header>
+    <div class="eyebrow">{{eyebrow}}</div>
+    <h1>{{title}}</h1>
+    <p class="subtitle">{{subtitle}}</p>
+  </header>
+  <main class="cards">
+    <article class="card">
+      <div class="num">01</div>
+      <h2>{{item1_title}}</h2>
+      <p>{{item1_text}}</p>
+    </article>
+    <article class="card">
+      <div class="num">02</div>
+      <h2>{{item2_title}}</h2>
+      <p>{{item2_text}}</p>
+    </article>
+    <article class="card">
+      <div class="num">03</div>
+      <h2>{{item3_title}}</h2>
+      <p>{{item3_text}}</p>
+    </article>
+  </main>
+  <footer>
+    <span>{{footer}}</span>
+    <span>{{page_label}}</span>
+  </footer>
+</body>
+</html>

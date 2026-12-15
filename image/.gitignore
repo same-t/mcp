@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/
+outputs/
+*.png
+*.webp
+*.jpg
+*.mp4
+*.webm
+*.gif
+!tests/fixtures/**/*.png

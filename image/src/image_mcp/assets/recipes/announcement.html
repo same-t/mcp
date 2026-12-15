@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Announcement</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    --bg:#F4EFE6; --ink:#1B1813; --muted:#6D6558; --line:#DDD3C3; --accent:#C2410C; --accent-ink:#FFF8F0;
+    width:100vw; height:100vh; overflow:hidden; position:relative;
+    background:var(--bg); color:var(--ink); font-family:'Inter', sans-serif;
+    display:flex; flex-direction:column; justify-content:space-between;
+    padding:7.6vh 7.2vw 6.8vh;
+  }
+  body[data-theme="editorial"]{--bg:#FAF7F1;--ink:#12110F;--muted:#6B6760;--line:#E3DDD2;--accent:#D92D20;--accent-ink:#FFFFFF;}
+  body[data-theme="midnight"]{--bg:#0C1016;--ink:#F1EEE7;--muted:#8D97A3;--line:#232C37;--accent:#FF7A59;--accent-ink:#0C1016;}
+  body[data-theme="forest"]{--bg:#0E1F1A;--ink:#F0EFE6;--muted:#9DB3A8;--line:#233B33;--accent:#E9C46A;--accent-ink:#0E1F1A;}
+  body[data-theme="cobalt"]{--bg:#0E2A47;--ink:#F4F1EA;--muted:#9DB1C7;--line:#1D3E60;--accent:#F2B441;--accent-ink:#0E2A47;}
+
+  .grain{
+    position:absolute; inset:0; pointer-events:none; z-index:0;
+    background-image:radial-gradient(currentColor 0.7px, transparent 0.9px);
+    background-size:6px 6px; opacity:.055; color:var(--ink);
+  }
+  .orb{
+    position:absolute; right:-22vw; top:-22vh; width:46vw; height:46vw; border-radius:50%;
+    border:2px solid var(--accent); opacity:.4; z-index:0; pointer-events:none;
+  }
+  .orb::before{content:""; position:absolute; inset:17%; border-radius:50%; border:2px solid var(--accent);}
+  .orb::after{content:""; position:absolute; inset:36%; border-radius:50%; background:var(--accent);}
+
+  .top, .main, .bottom{position:relative; z-index:2;}
+  .top{display:flex; align-items:center; justify-content:space-between; gap:2vw;}
+  .pill{
+    display:inline-flex; align-items:center; gap:.65em;
+    border:1.5px solid var(--ink); border-radius:999px; padding:.5em 1.05em .5em .9em;
+    font-family:'Space Grotesk', sans-serif; font-weight:600;
+    font-size:clamp(13px, 1.35vw, 20px); letter-spacing:.15em; text-transform:uppercase; line-height:1;
+  }
+  .pill-dot{width:.55em; height:.55em; border-radius:50%; background:var(--accent); display:inline-block;}
+  .tag{
+    font-family:'JetBrains Mono', monospace; font-weight:500; color:var(--muted);
+    font-size:clamp(12px, 1.15vw, 17px); letter-spacing:.08em;
+  }
+
+  .headline{
+    font-family:'Space Grotesk', sans-serif; font-weight:700;
+    font-size:clamp(56px, 9.4vw, 146px); line-height:.99; letter-spacing:-.042em;
+    color:var(--ink); max-width:96%; margin:0;
+  }
+  .subline{
+    font-family:'Inter', sans-serif; font-weight:400;
+    font-size:clamp(18px, 1.95vw, 30px); line-height:1.5; color:var(--muted);
+    max-width:56ch; margin-top:3.4vh;
+  }
+
+  .bottom{border-top:1.5px solid var(--line); padding-top:3vh; display:flex; align-items:center; justify-content:space-between; gap:3vw;}
+  .footer{
+    font-family:'Space Grotesk', sans-serif; font-weight:600;
+    font-size:clamp(15px, 1.5vw, 23px); letter-spacing:.04em; color:var(--ink);
+    display:inline-flex; align-items:center; gap:.7em;
+  }
+  .square{width:.7em; height:.7em; background:var(--accent); display:inline-block; border-radius:2px;}
+  .arrow{
+    width:clamp(54px, 5.4vw, 84px); height:clamp(54px, 5.4vw, 84px); border-radius:50%;
+    background:var(--accent); color:var(--accent-ink);
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+  }
+  .arrow svg{width:42%; height:42%; display:block;}
+</style>
+</head>
+<body data-theme="{{theme}}">
+  <div class="grain"></div>
+  <div class="orb"></div>
+  <header class="top">
+    <div class="pill"><span class="pill-dot"></span><span>{{eyebrow}}</span></div>
+    <div class="tag">{{tag}}</div>
+  </header>
+  <main class="main">
+    <h1 class="headline">{{headline}}</h1>
+    <p class="subline">{{subline}}</p>
+  </main>
+  <footer class="bottom">
+    <div class="footer"><span class="square"></span><span>{{footer}}</span></div>
+    <div class="arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M6 18L18 6M18 6H8M18 6V16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </footer>
+</body>
+</html>
