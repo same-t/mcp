@@ -5,7 +5,8 @@
       "type": "local",
       "command": ["python3", "-m", "image_mcp.server"],
       "environment": {
-        "PYTHONPATH": "src"
+        "PYTHONPATH": "src",
+        "IMAGE_MCP_IMAGE_PROVIDER": "pollinations"
       },
       "enabled": true
     }

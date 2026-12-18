@@ -4,7 +4,8 @@
       "command": "python3",
       "args": ["-m", "image_mcp.server"],
       "env": {
-        "PYTHONPATH": "src"
+        "PYTHONPATH": "src",
+        "IMAGE_MCP_IMAGE_PROVIDER": "pollinations"
       }
     }
   }

@@ -419,11 +419,16 @@ async def generate_image(
     format: Annotated[str, Field(description="Output format: png, webp or jpeg.")] = "png",
     output_path: Annotated[str | None, Field(description="Optional file path; auto-saved when omitted.")] = None,
 ) -> list[Any]:
-    """Generate a photorealistic image via an optional external OpenAI-compatible /images/generations API.
+    """Generate a photorealistic or studio-style image with an external image model.
 
-    Requires IMAGE_MCP_IMAGE_API_KEY (optionally IMAGE_MCP_IMAGE_API_BASE, IMAGE_MCP_IMAGE_MODEL). When
-    not configured it returns a clear error; use render_html/render_svg/render_chart/render_three/
-    render_recipe/render_python for programmatic visuals instead.
+    Backends (selected by IMAGE_MCP_IMAGE_PROVIDER):
+    - "openai" (default): any OpenAI-compatible /images/generations API. Requires IMAGE_MCP_IMAGE_API_KEY
+      (or OPENAI_API_KEY); optional IMAGE_MCP_IMAGE_API_BASE and IMAGE_MCP_IMAGE_MODEL (default gpt-image-1).
+    - "pollinations": free, no API key. Uses Pollinations' prompt endpoint (model from IMAGE_MCP_IMAGE_MODEL,
+      default "flux"; optional IMAGE_MCP_IMAGE_SEED). Output may be capped around 0.6 MP and carry a small
+      watermark. The result filename is reflected in the JSON report's `path`.
+    If neither is configured you get a clear error; for diagrams, posters, charts, 3D and procedural art use
+    render_html / render_svg / render_chart / render_three / render_recipe / render_python instead.
     """
     try:
         png, meta = await external.generate_image(prompt, width=width, height=height)

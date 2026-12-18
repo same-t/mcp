@@ -17,7 +17,7 @@ Programmatic image & animation generation MCP server for models that cannot gene
 - **Python** — `render_python`: numpy, Pillow and matplotlib in an isolated subprocess with CPU/memory/time limits, minimal environment and seeded randomness (fractals, noise, flow fields, data art).
 - **Design system built in** — Inter, Space Grotesk, Playfair Display and JetBrains Mono (variable, latin + latin-ext including Turkish glyphs), five curated themes (`paper`, `editorial`, `midnight`, `forest`, `cobalt`), and `get_design_guide` with typography, spacing and anti-slop rules.
 - **Text diagnostics** — every render reports clipped overflow, content outside the canvas, low-contrast text (WCAG ratios), broken images, console/JS errors, blocked external requests, loaded fonts and Three.js render stats, so text-only models can iterate without seeing the image.
-- **Photorealistic hook** — optional `generate_image` tool forwarding to any OpenAI-compatible `/images/generations` endpoint when `IMAGE_MCP_IMAGE_API_KEY` is configured.
+- **Photorealistic generation** — `generate_image` tool with two backends: any OpenAI-compatible `/images/generations` API when `IMAGE_MCP_IMAGE_API_KEY` is set (`IMAGE_MCP_IMAGE_PROVIDER=openai`, default), or the **free, keyless Pollinations backend** (`IMAGE_MCP_IMAGE_PROVIDER=pollinations`; output may be capped near 0.6 MP and include a small watermark).
 
 ## Install
 
@@ -70,9 +70,11 @@ Standard `.mcp.json` format is also included. Restart the client after adding th
 | `IMAGE_MCP_OUTPUT_DIR` | `~/.image-mcp/outputs` | Where renders are auto-saved when no `output_path` is passed. |
 | `IMAGE_MCP_CONCURRENCY` | `3` | Max simultaneous Chromium pages. |
 | `IMAGE_MCP_CHROME` | auto | Chrome/Chromium executable path if Playwright's browser is unavailable (`channel: chromium` and system Chrome are tried as fallbacks). |
-| `IMAGE_MCP_IMAGE_API_KEY` (or `OPENAI_API_KEY`) | — | Enables `generate_image` (OpenAI-compatible `/images/generations`). |
-| `IMAGE_MCP_IMAGE_API_BASE` | `https://api.openai.com/v1` | Base URL for the image API. |
-| `IMAGE_MCP_IMAGE_MODEL` | `gpt-image-1` | Model name for `generate_image`. |
+| `IMAGE_MCP_IMAGE_PROVIDER` | `openai` | Image backend for `generate_image`: `openai` (OpenAI-compatible API, needs a key) or `pollinations` (free, no key, rate-limited, ~0.6 MP + possible watermark). |
+| `IMAGE_MCP_IMAGE_API_KEY` (or `OPENAI_API_KEY`) | — | Enables the `openai` backend (OpenAI-compatible `/images/generations`). |
+| `IMAGE_MCP_IMAGE_API_BASE` | `https://api.openai.com/v1` | Base URL for the `openai` image API. |
+| `IMAGE_MCP_IMAGE_MODEL` | `gpt-image-1` (`openai`) / `flux` (`pollinations`) | Model name for `generate_image`. |
+| `IMAGE_MCP_IMAGE_SEED` | — | Optional fixed seed for the Pollinations backend. |
 
 ## Tools
 
@@ -86,7 +88,7 @@ Standard `.mcp.json` format is also included. Restart the client after adding th
 | `render_three_animation` | MP4/WebM/GIF/WebP (+ poster PNG) | Three.js setup + per-frame JS → video. |
 | `render_animation` | MP4/WebM/GIF/WebP (+ poster PNG) | HTML document + per-frame JS → video. |
 | `render_python` | PNG/WebP/JPEG | Isolated numpy/Pillow/matplotlib script → image. |
-| `generate_image` | PNG/WebP/JPEG | Optional external photorealistic API. |
+| `generate_image` | PNG/WebP/JPEG | Photorealistic / studio-style generation via an OpenAI-compatible API or the free Pollinations backend. |
 | `list_recipes`, `get_recipe` | JSON | Discover recipes / fetch editable HTML templates. |
 | `list_fonts` | JSON | Bundled font families, roles, weights, themes. |
 | `get_design_guide` | Markdown | Full design system + tool contracts + examples. |

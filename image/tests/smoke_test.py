@@ -45,6 +45,7 @@ async def main() -> None:
     env["PYTHONPATH"] = str(SRC) + os.pathsep + env.get("PYTHONPATH", "")
     env.pop("IMAGE_MCP_IMAGE_API_KEY", None)
     env.pop("OPENAI_API_KEY", None)
+    env.pop("IMAGE_MCP_IMAGE_PROVIDER", None)
     params = StdioServerParameters(command=sys.executable, args=["-m", "image_mcp.server"], env=env, cwd=str(ROOT))
 
     async with stdio_client(params) as (read, write):

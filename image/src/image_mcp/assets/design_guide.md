@@ -13,7 +13,7 @@ You are a visual designer who works by writing code. `image-mcp` renders your SV
 | 3D scene, product render, abstract hero, shader background | `render_three` | Three.js r187 with PBR environment, shadows, ACES tone mapping. |
 | Procedural / analytical raster art (noise, fractals, pixel math, matplotlib) | `render_python` | Isolated subprocess with numpy, Pillow, matplotlib. |
 | Animation | `render_three_animation` / `render_animation` | Deterministic frame loop -> MP4/WebM/GIF/WebP + poster frame. |
-| Photorealistic image | `generate_image` | Optional external API; only works when configured with an API key. |
+| Photorealistic / studio-style image | `generate_image` | External image model: OpenAI-compatible API (key) or free Pollinations backend (`IMAGE_MCP_IMAGE_PROVIDER=pollinations`). |
 
 Before writing custom markup, call `list_recipes` / `get_recipe` to see whether a template already fits. Read `image://design-guide` (this file) once, and read the JSON `warnings` after every render.
 
@@ -179,8 +179,12 @@ save(im)
 For matplotlib charts, `fig, ax = new_figure()` then `save(fig)` (do not pass custom dpi/figsize unless you intentionally want a different pixel size). Matplotlib only has DejaVu fonts; use `render_chart` for premium chart typography.
 
 ### generate_image
-`generate_image(prompt, width=1024, height=1024, output_path=None)`
-Photorealistic generation through an external OpenAI-compatible `/images/generations` endpoint. Requires `IMAGE_MCP_IMAGE_API_KEY` (and optional `IMAGE_MCP_IMAGE_API_BASE`, `IMAGE_MCP_IMAGE_MODEL`). If it isn't configured, you'll get a clear error — fall back to programmatic tools for non-photoreal work.
+`generate_image(prompt, width=1024, height=1024, format="png", output_path=None)`
+Generates a photorealistic or studio-style image with an external model. Two backends, selected by `IMAGE_MCP_IMAGE_PROVIDER`:
+- `openai` (default): any OpenAI-compatible `/images/generations` endpoint. Requires `IMAGE_MCP_IMAGE_API_KEY` (or `OPENAI_API_KEY`); optional `IMAGE_MCP_IMAGE_API_BASE` and `IMAGE_MCP_IMAGE_MODEL` (default `gpt-image-1`).
+- `pollinations`: free, no API key. Uses the Pollinations prompt endpoint with `IMAGE_MCP_IMAGE_MODEL` (default `flux`; optional `IMAGE_MCP_IMAGE_SEED`). The free endpoint is rate-limited (HTTP 402/429; the client retries briefly), caps output around 0.6 MP and may add a small bottom-right watermark.
+
+Write a detailed prompt: subject (specify "fictional adult" rather than a real person), framing (e.g. "head-and-shoulders, head centered, both shoulders visible, vertical 4:5"), wardrobe, background, lighting, lens (85mm f/2.8), and style. If neither backend is configured you'll get a clear error; fall back to programmatic tools for non-photoreal work, and you can crop a watermark strip afterwards with `render_python` or any image tool.
 
 ## 4. Output, formats, workflow
 
